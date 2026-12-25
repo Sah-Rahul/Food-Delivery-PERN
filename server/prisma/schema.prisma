@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma"
@@ -12,7 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 enum Role {
   CUSTOMER
   ADMIN
@@ -20,15 +14,59 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(CUSTOMER)
-  avatar    String?
+  id       String  @id @default(cuid())
+  name     String
+  email    String  @unique
+  password String
+  role     Role    @default(CUSTOMER)
+  avatar   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  restaurants Restaurant[]
+
   @@map("users")
+}
+
+model Restaurant {
+  id           String  @id @default(cuid())
+  name         String
+  description  String?
+  slug         String  @unique
+  address      String
+  phone        String?
+  email        String?
+  logo         String?
+  coverImage   String?
+  city         String
+  openTime     String?
+  closeTime    String?
+  isOpen       Boolean @default(false)
+  rating       Float   @default(0)
+  totalReviews Int     @default(0)
+
+  ownerId String
+  owner   User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  food    Category[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("restaurants")
+}
+
+model Category {
+  id           String  @id @default(cuid())
+  name         String
+  slug         String
+  image        String?
+  restaurantId String
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  createAt   DateTime   @default(now())
+  updateAt   DateTime   @updatedAt()
+
+  @@unique([slug, restaurantId])
+  @@map("categories")
 }

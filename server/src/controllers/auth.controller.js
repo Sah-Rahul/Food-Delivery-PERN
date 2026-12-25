@@ -105,6 +105,7 @@ export const loginUser = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: `Welcome back, ${user.name}`,
+      role:user.role,
       token,
     });
   } catch (error) {
@@ -127,6 +128,44 @@ export const logoutUser = (req, res) => {
     return res.status(200).json({
       success: true,
       message: "User logged out successfully",
+    });
+  } catch (error) {
+    console.log("error", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+
+export const getUserProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        avatar: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user,
     });
   } catch (error) {
     console.log("error", error);
