@@ -44,11 +44,12 @@ model User {
   cart        Cart?
   orders      Order[]
   addresses   Address[]
-  restaurants Restaurant[] 
-  reviews   Review[]
+  restaurants Restaurant[]
+  reviews     Review[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  wishLists wishList[]
 
   @@map("users")
 }
@@ -76,7 +77,7 @@ model Restaurant {
   categories Category[]
   foods      Food[]
   orders     Order[]
-  reviews   Review[]
+  reviews    Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -119,8 +120,9 @@ model Food {
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  wishLists wishList[]
 
   @@unique([slug, restaurantId])
   @@map("foods")
@@ -240,4 +242,20 @@ model Review {
 
   @@unique([userId, retsaurantId])
   @@map("reviews")
+}
+
+model wishList {
+  id String @id @default(cuid())
+
+  userId String
+  foodId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, foodId])
+  @@map("wishLists")
 }

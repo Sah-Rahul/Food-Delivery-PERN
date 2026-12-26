@@ -17,6 +17,10 @@ import { orderRoutes } from "./routes/order.route";
 import { reviewRoutes } from "./routes/review.route";
 import { errorHandler } from "./middlewares/errorHandler";
 import { notFound } from "./utils/notFound";
+import { dashboardRoutes } from "./routes/dashboard.route";
+import { searchRoutes } from "./routes/search.routes";
+import { adminRoutes } from "./routes/admin.route";
+import { wishlistRoutes } from "./routes/wishLists.route";
 
 const app = express();
 
@@ -58,6 +62,13 @@ app.use("/cart", cartRoutes);
 app.use("/address", addressRoutes);
 app.use("/order", orderRoutes);
 app.use("/review", reviewRoutes);
+app.use("/dashboard", dashboardRoutes);
+app.use("/search", searchRoutes);
+app.use("/admin", adminRoutes);
+app.use("/wish-list", wishlistRoutes);
+
+
+
 
 // 404 Handler
 app.use(notFound);
