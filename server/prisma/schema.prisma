@@ -13,6 +13,26 @@ enum Role {
   RESTAURANT_OWNER
 }
 
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  ONLINE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
 model User {
   id       String  @id @default(cuid())
   name     String
@@ -21,11 +41,13 @@ model User {
   role     Role    @default(CUSTOMER)
   avatar   String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  restaurants Restaurant[]
   cart        Cart?
+  orders      Order[]
+  addresses   Address[]
+  restaurants Restaurant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@map("users")
 }
@@ -52,9 +74,10 @@ model Restaurant {
 
   categories Category[]
   foods      Food[]
+  orders     Order[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@map("restaurants")
 }
@@ -70,7 +93,7 @@ model Category {
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([slug, restaurantId])
   @@map("categories")
@@ -88,12 +111,14 @@ model Food {
   restaurantId String
   categoryId   String
 
-  cartItem   CartItem[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([slug, restaurantId])
   @@map("foods")
@@ -107,7 +132,7 @@ model Cart {
   items CartItem[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@map("carts")
 }
@@ -125,6 +150,74 @@ model CartItem {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
- @@unique([foodId, cartId])
- @@map("cartItems")
+  @@unique([foodId, cartId])
+  @@map("cart_items")
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  fullName   String
+  phone      String
+  street     String
+  city       String
+  state      String?
+  postalCode String?
+  country    String  @default("Nepal")
+  isDefault  Boolean @default(false)
+
+  orders Order[]
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("addresses")
+}
+
+model Order {
+  id String @id @default(cuid())
+
+  userId       String
+  restaurantId String
+  addressId    String
+
+  subTotal    Float
+  deliveryFee Float @default(50)
+  totalAmount Float
+
+  paymentMethod PaymentMethod @default(CASH_ON_DELIVERY)
+  paymentStatus PaymentStatus @default(PENDING)
+  status        OrderStatus   @default(PENDING)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  address    Address    @relation(fields: [addressId], references: [id])
+
+  items OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+
+  orderId String
+  foodId  String
+
+  name     String
+  price    Float
+  quantity Int
+  image    String?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  food  Food  @relation(fields: [foodId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("order_items")
 }
