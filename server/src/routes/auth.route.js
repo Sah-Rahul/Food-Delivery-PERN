@@ -9,7 +9,12 @@ import { isAuthenticated } from "../middlewares/auth.middleware.js";
 
 export const authRoutes = Router();
 
+// public routes
 authRoutes.post("/register", registerUser);
 authRoutes.post("/login", loginUser);
-authRoutes.post("/logout", isAuthenticated, logoutUser);
-authRoutes.get("/me", isAuthenticated, getUserProfile);
+
+authRoutes.use(isAuthenticated);
+
+// private routes
+authRoutes.post("/logout", logoutUser);
+authRoutes.get("/me", getUserProfile);

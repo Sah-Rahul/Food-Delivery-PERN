@@ -12,29 +12,13 @@ import { upload } from "../middlewares/multer.middleware.js";
 
 export const categoryRoutes = Router();
 
-// public
+// public routes
 categoryRoutes.get("/", getAllCategories);
 categoryRoutes.get("/restaurant/:restaurantId", getRestaurantCategories);
 
-categoryRoutes.post(
-  "/",
-  isAuthenticated,
-  authorizedRole("RESTAURANT_OWNER"),
-  upload.single("image"),
-  createCategory,
-);
+categoryRoutes.use(isAuthenticated, authorizedRole("RESTAURANT_OWNER"));
 
-categoryRoutes.put(
-  "/:id",
-  isAuthenticated,
-  authorizedRole("RESTAURANT_OWNER"),
-  upload.single("image"),
-  updateCategory,
-);
-
-categoryRoutes.delete(
-  "/:id",
-  isAuthenticated,
-  authorizedRole("RESTAURANT_OWNER"),
-  deleteCategory,
-);
+// private routes
+categoryRoutes.post("/", upload.single("image"), createCategory);
+categoryRoutes.put("/:id", upload.single("image"), updateCategory);
+categoryRoutes.delete("/:id", deleteCategory);

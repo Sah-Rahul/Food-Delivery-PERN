@@ -10,6 +10,7 @@ import { limiter } from "./middlewares/rateLimiter";
 import { authRoutes } from "./routes/auth.route";
 import { restaurantsRoutes } from "./routes/restaurants.route";
 import { categoryRoutes } from "./routes/category.route";
+import { foodRoutes } from "./routes/food.route";
 
 const app = express();
 
@@ -46,6 +47,8 @@ app.get("/health", (req, res) => {
 app.use("/auth", authRoutes);
 app.use("/restaurant", restaurantsRoutes);
 app.use("/category", categoryRoutes);
+app.use("/foods", foodRoutes);
+
 
 
 // 404 Handler

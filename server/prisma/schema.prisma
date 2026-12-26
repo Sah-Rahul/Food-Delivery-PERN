@@ -46,12 +46,14 @@ model Restaurant {
   rating       Float   @default(0)
   totalReviews Int     @default(0)
 
-  ownerId String
-  owner   User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  food    Category[]
+  ownerId    String
+  owner      User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  categories Category[]
+  foods      Food[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
 
   @@map("restaurants")
 }
@@ -63,6 +65,7 @@ model Category {
   image        String?
   restaurantId String
 
+  foods      Food[]
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
@@ -70,4 +73,26 @@ model Category {
 
   @@unique([slug, restaurantId])
   @@map("categories")
+}
+
+model Food {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String
+  description String?
+  image       String?
+  price       Float
+  isAvailable Boolean @default(true)
+
+  restaurantId String
+  categoryId   String
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([slug, restaurantId])
+  @@map("foods")
 }
