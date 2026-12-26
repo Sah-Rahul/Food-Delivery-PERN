@@ -44,7 +44,8 @@ model User {
   cart        Cart?
   orders      Order[]
   addresses   Address[]
-  restaurants Restaurant[]
+  restaurants Restaurant[] 
+  reviews   Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -75,6 +76,7 @@ model Restaurant {
   categories Category[]
   foods      Food[]
   orders     Order[]
+  reviews   Review[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -220,4 +222,22 @@ model OrderItem {
   updatedAt DateTime @default(now()) @updatedAt
 
   @@map("order_items")
+}
+
+model Review {
+  id      String  @id @default(cuid())
+  rating  Int
+  comment String?
+
+  userId       String
+  retsaurantId String
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resturant Restaurant @relation(fields: [retsaurantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, retsaurantId])
+  @@map("reviews")
 }

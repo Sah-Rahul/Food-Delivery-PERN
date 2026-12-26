@@ -14,6 +14,9 @@ import { foodRoutes } from "./routes/food.route";
 import { cartRoutes } from "./routes/cart.route";
 import { addressRoutes } from "./routes/address.route";
 import { orderRoutes } from "./routes/order.route";
+import { reviewRoutes } from "./routes/review.route";
+import { errorHandler } from "./middlewares/errorHandler";
+import { notFound } from "./utils/notFound";
 
 const app = express();
 
@@ -54,34 +57,12 @@ app.use("/foods", foodRoutes);
 app.use("/cart", cartRoutes);
 app.use("/address", addressRoutes);
 app.use("/order", orderRoutes);
-
-
-
-
-
+app.use("/review", reviewRoutes);
 
 // 404 Handler
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.originalUrl}`,
-  });
-});
+app.use(notFound);
 
 // Global Error Handler
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
-
-  res.status(statusCode).json({
-    success: false,
-    message:
-      process.env.NODE_ENV === "production" && statusCode === 500
-        ? "Internal Server Error"
-        : err.message,
-    ...(process.env.NODE_ENV !== "production" && {
-      stack: err.stack,
-    }),
-  });
-});
+app.use(errorHandler);
 
 export default app;
