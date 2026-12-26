@@ -48,3 +48,10 @@ export const deleteMediaFromCloudinary = async (
     throw error;
   }
 };
+
+export const getPublicIdFromUrl = (url) => {
+  if (!url) return null;
+  const parts = url.split("/upload/")[1];
+  if (!parts) return null;
+  return parts.replace(/^v\d+\//, "").replace(/\.[^/.]+$/, "");
+};
