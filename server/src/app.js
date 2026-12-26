@@ -11,6 +11,7 @@ import { authRoutes } from "./routes/auth.route";
 import { restaurantsRoutes } from "./routes/restaurants.route";
 import { categoryRoutes } from "./routes/category.route";
 import { foodRoutes } from "./routes/food.route";
+import { cartRoutes } from "./routes/cart.route";
 
 const app = express();
 
@@ -48,6 +49,8 @@ app.use("/auth", authRoutes);
 app.use("/restaurant", restaurantsRoutes);
 app.use("/category", categoryRoutes);
 app.use("/foods", foodRoutes);
+app.use("/cart", cartRoutes);
+
 
 
 

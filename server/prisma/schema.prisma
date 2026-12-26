@@ -25,6 +25,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   restaurants Restaurant[]
+  cart        Cart?
 
   @@map("users")
 }
@@ -46,14 +47,14 @@ model Restaurant {
   rating       Float   @default(0)
   totalReviews Int     @default(0)
 
-  ownerId    String
-  owner      User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
   categories Category[]
   foods      Food[]
 
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("restaurants")
 }
@@ -87,6 +88,7 @@ model Food {
   restaurantId String
   categoryId   String
 
+  cartItem   CartItem[]
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
@@ -95,4 +97,34 @@ model Food {
 
   @@unique([slug, restaurantId])
   @@map("foods")
+}
+
+model Cart {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  items CartItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id String @id @default(cuid())
+
+  cartId String
+  foodId String
+
+  quantity Int  @default(1)
+  cart     Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  food     Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+ @@unique([foodId, cartId])
+ @@map("cartItems")
 }
